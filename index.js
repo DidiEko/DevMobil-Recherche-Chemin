@@ -1,4 +1,4 @@
-import Circle from './class/Circle.js';
+import IslandExplorer from './class/IslandExplorer.js';
 import Vector2D from './class/Vector2D.js';
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import Tweens from './class/Tweens.js';
@@ -32,7 +32,7 @@ function generateTerrain() {
 
 const startingCell = generateTerrain();
 
-const circle = new Circle({
+const circle = new IslandExplorer({
     position: new Vector2D(stage.cellToPosition(startingCell)),
     radius: stage.cellSize * 0.3,
     color: '#f97316',
