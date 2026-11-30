@@ -35,7 +35,7 @@ const startingCell = generateTerrain();
 const circle = new IslandExplorer({
     position: new Vector2D(stage.cellToPosition(startingCell)),
     radius: stage.cellSize * 0.3,
-    color: '#f97316',
+    color: '#fff4d6',
 });
 
 const renderer = new SceneRenderer({
