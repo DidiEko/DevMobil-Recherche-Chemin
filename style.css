@@ -21,6 +21,11 @@ body {
   padding: 20px 24px;
 }
 
+.toolbar,
+footer {
+  flex-shrink: 0;
+}
+
 h1 {
   margin: 0;
   font-family: Georgia, serif;
@@ -55,17 +60,20 @@ button:focus-visible {
 main {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  min-width: 0;
   margin: 0 20px;
-  border: 6px solid #e9ddbb;
-  border-radius: 18px;
-  background: #7cc9c2;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  container-type: size;
 }
 
 canvas {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: min(100cqw, 150cqh);
+  height: min(100cqh, 66.6666667cqw);
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px #e9ddbb;
   touch-action: none;
 }
 
