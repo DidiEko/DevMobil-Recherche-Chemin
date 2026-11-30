@@ -11,7 +11,7 @@ export default class Automaton {
         this.cellSize = cellSize;
         this.freeColor = freeColor;
         this.wallColor = wallColor;
-        
+
         this.birthRules = new Set([6, 7, 8]);
         this.survivalRules = new Set([3, 4, 5, 6, 7, 8]);
 
@@ -104,18 +104,51 @@ export default class Automaton {
     }
 
     draw(ctx) {
+        const size = this.cellSize;
+
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
-                ctx.fillStyle = this.grid[row][col] === 1
-                    ? this.freeColor
-                    : this.wallColor;
+                const x = col * size;
+                const y = row * size;
+                const isGrass = this.grid[row][col] === 1;
+                const variant = (row * 13 + col * 7) % 3;
 
-                ctx.fillRect(
-                    col * this.cellSize,
-                    row * this.cellSize,
-                    this.cellSize - 1,
-                    this.cellSize - 1,
-                );
+                // Couleurs légèrement différentes selon les cases
+                const grassColors = ['#a7ca7e', '#afcf87', '#b4d38c'];
+                const waterColors = ['#79c5be', '#7cc9c2', '#80ccc5'];
+
+                ctx.fillStyle = isGrass
+                    ? grassColors[variant]
+                    : waterColors[variant];
+
+                ctx.fillRect(x, y, size, size);
+
+                if (isGrass && variant === 0) {
+                    // Petits brins d’herbe
+                    ctx.strokeStyle = '#85b265';
+                    ctx.lineWidth = Math.max(1, size * 0.04);
+                    ctx.beginPath();
+                    ctx.moveTo(x + size * 0.35, y + size * 0.65);
+                    ctx.lineTo(x + size * 0.30, y + size * 0.48);
+                    ctx.moveTo(x + size * 0.35, y + size * 0.65);
+                    ctx.lineTo(x + size * 0.44, y + size * 0.52);
+                    ctx.stroke();
+                }
+
+                if (!isGrass && variant === 1) {
+                    // Petites vaguelettes
+                    ctx.strokeStyle = '#b1e3dc';
+                    ctx.lineWidth = Math.max(1, size * 0.04);
+                    ctx.beginPath();
+                    ctx.arc(
+                        x + size * 0.5,
+                        y + size * 0.35,
+                        size * 0.2,
+                        0.25,
+                        Math.PI - 0.25,
+                    );
+                    ctx.stroke();
+                }
             }
         }
     }
