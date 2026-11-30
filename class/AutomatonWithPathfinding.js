@@ -67,4 +67,28 @@ export default class AutomatonWithPathfinding extends Automaton {
       }
     }
   }
+
+  transpose() {
+    const grid = Array.from({ length: this.cols }, (_, row) =>
+      Array.from(
+        { length: this.rows },
+        (_, col) => this.grid[col][row],
+      ),
+    );
+
+    const flowMap = Array.from({ length: this.cols }, (_, row) =>
+      Array.from({ length: this.rows }, (_, col) => {
+        const next = this.flowMap[col][row];
+
+        return next === null
+          ? null
+          : { row: next.col, col: next.row };
+      }),
+    );
+
+    [this.rows, this.cols] = [this.cols, this.rows];
+
+    this.grid = grid;
+    this.flowMap = flowMap;
+  }
 }

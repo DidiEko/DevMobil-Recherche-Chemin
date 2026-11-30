@@ -10,10 +10,26 @@ const canvas = document.querySelector('#stage');
 const status = document.querySelector('#status');
 const newTerrainButton = document.querySelector('#new-terrain');
 
+// Le petit côté permet aussi de reconnaître un téléphone en paysage.
+const isCompact = Math.min(
+    window.innerWidth,
+    window.innerHeight,
+) <= 600;
+
+const isPortrait = window.innerHeight > window.innerWidth;
+
+const shortSide = isCompact ? 15 : 20;
+const longSide = isCompact ? 20 : 30;
+
 const stage = new AutomatonWithPathfinding({
-    rows: 20,
-    cols: 30,
+    rows: isPortrait ? longSide : shortSide,
+    cols: isPortrait ? shortSide : longSide,
 });
+
+canvas.style.setProperty(
+    '--grid-ratio',
+    stage.cols / stage.rows,
+);
 
 const tweens = new Tweens();
 
@@ -62,20 +78,35 @@ follower.onArrival = () => {
 };
 
 function resizeCanvas() {
-    // Le redimensionnement du dessin attend la fin du trajet.
-    if (follower.isMoving) return;
+    const portrait = window.innerHeight > window.innerWidth;
+    const transposed = portrait !== (stage.rows > stage.cols);
+    const previousSize = stage.cellSize;
 
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    if (transposed) {
+        stage.transpose();
+
+        if (destination !== null) {
+            destination = {
+                row: destination.col,
+                col: destination.row,
+            };
+        }
+    }
+
+    canvas.style.setProperty(
+        '--grid-ratio',
+        stage.cols / stage.rows,
+    );
+
+    canvas.width = Math.max(1, canvas.clientWidth);
+    canvas.height = Math.max(1, canvas.clientHeight);
 
     stage.cellSize = Math.min(
         canvas.width / stage.cols,
         canvas.height / stage.rows,
     );
 
-    circle.position = new Vector2D(
-        stage.cellToPosition(follower.cell),
-    );
+    follower.resize(previousSize, transposed);
     circle.radius = stage.cellSize * 0.3;
 
     draw();
@@ -143,6 +174,7 @@ const canvasResizeObserver = new ResizeObserver(() => {
 });
 
 canvasResizeObserver.observe(canvas);
+window.addEventListener('resize', resizeCanvas);
 
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

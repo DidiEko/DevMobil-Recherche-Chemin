@@ -9,6 +9,7 @@ export default class PathFollower {
     this.speed = speed;
     this.isMoving = false;
     this.onArrival = null;
+    this.movementTween = null;
   }
 
   start() {
@@ -39,7 +40,7 @@ export default class PathFollower {
       end.y - start.y,
     );
 
-    this.tweens.create({
+    this.movementTween = this.tweens.create({
       from: 0,
       to: 1,
       dur: distance / this.speed,
@@ -54,5 +55,33 @@ export default class PathFollower {
         this.moveToNextCell();
       },
     });
+  }
+  resize(previousSize, transposed = false) {
+    // Position actuelle exprimée en unités de grille.
+    const x = this.circle.position.x / previousSize;
+    const y = this.circle.position.y / previousSize;
+
+    if (transposed) {
+      this.cell = {
+        row: this.cell.col,
+        col: this.cell.row,
+      };
+    }
+
+    this.circle.position = new Vector2D({
+      x: (transposed ? y : x) * this.stage.cellSize,
+      y: (transposed ? x : y) * this.stage.cellSize,
+    });
+
+    if (this.isMoving) {
+      // Reprend le segment depuis la position adaptée.
+      // Sa durée restante est recalculée avec la même vitesse.
+      this.tweens.delete(this.movementTween);
+      this.moveToNextCell();
+    } else {
+      this.circle.position = new Vector2D(
+        this.stage.cellToPosition(this.cell),
+      );
+    }
   }
 }

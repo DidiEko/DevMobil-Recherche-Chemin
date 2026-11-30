@@ -70,8 +70,10 @@ main {
 
 canvas {
   display: block;
-  width: min(100cqw, 150cqh);
-  height: min(100cqh, 66.6666667cqw);
+  width: min(100cqw,
+      calc(100cqh * var(--grid-ratio, 1.5)));
+  height: min(100cqh,
+      calc(100cqw / var(--grid-ratio, 1.5)));
   border-radius: 12px;
   box-shadow: 0 0 0 6px #e9ddbb;
   touch-action: none;
@@ -99,5 +101,64 @@ footer {
 
   footer {
     padding: 14px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: clamp(24px, 6vw, 32px);
+  }
+
+  .toolbar button {
+    align-self: center;
+    min-height: 44px;
+    padding: 10px 22px;
+  }
+
+  main {
+    margin: 0 12px;
+    place-items: start center;
+  }
+
+  footer {
+    padding: 12px 16px;
+  }
+
+  #status {
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .toolbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  .toolbar button {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+
+  footer {
+    padding: 8px 16px;
+  }
+
+  #status {
+    font-size: 12px;
   }
 }
