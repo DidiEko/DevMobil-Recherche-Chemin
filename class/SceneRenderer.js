@@ -14,7 +14,7 @@ export default class SceneRenderer {
     const size = this.stage.cellSize;
 
     // Contour vert si accessible, rouge sinon
-    ctx.strokeStyle = reachable ? '#397352' : '#dc2626';
+    ctx.strokeStyle = reachable ? '#fff4d6' : '#dc2626';
     ctx.lineWidth = Math.max(2, size * 0.07);
 
     ctx.beginPath();

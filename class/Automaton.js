@@ -106,46 +106,81 @@ export default class Automaton {
     draw(ctx) {
         const size = this.cellSize;
 
+        const colors = {
+            grass: '#507653',
+            water: '#94cfc5',
+            sand: '#eddda9',
+            vegetation: '#739164',
+            wave: '#c3e7dc',
+        };
+
+        const isLand = (row, col) =>
+            row >= 0 &&
+            row < this.rows &&
+            col >= 0 &&
+            col < this.cols &&
+            this.grid[row][col] === 1;
+
+        // Fond uniforme : plus de damier.
+        ctx.fillStyle = colors.water;
+        ctx.fillRect(0, 0, this.cols * size, this.rows * size);
+
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
                 const x = col * size;
                 const y = row * size;
-                const isGrass = this.grid[row][col] === 1;
-                const variant = (row * 13 + col * 7) % 3;
+                const motif = (row * 17 + col * 31) % 19;
 
-                // Couleurs légèrement différentes selon les cases
-                const grassColors = ['#a7ca7e', '#afcf87', '#b4d38c'];
-                const waterColors = ['#79c5be', '#7cc9c2', '#80ccc5'];
+                if (isLand(row, col)) {
+                    ctx.fillStyle = colors.grass;
+                    ctx.fillRect(x, y, size, size);
 
-                ctx.fillStyle = isGrass
-                    ? grassColors[variant]
-                    : waterColors[variant];
+                    // Sable sur les bords de terre qui touchent l’eau.
+                    const shore = size * 0.15;
+                    ctx.fillStyle = colors.sand;
 
-                ctx.fillRect(x, y, size, size);
+                    if (!isLand(row - 1, col)) {
+                        ctx.fillRect(x, y, size, shore);
+                    }
 
-                if (isGrass && variant === 0) {
-                    // Petits brins d’herbe
-                    ctx.strokeStyle = '#85b265';
-                    ctx.lineWidth = Math.max(1, size * 0.04);
+                    if (!isLand(row + 1, col)) {
+                        ctx.fillRect(x, y + size - shore, size, shore);
+                    }
+
+                    if (!isLand(row, col - 1)) {
+                        ctx.fillRect(x, y, shore, size);
+                    }
+
+                    if (!isLand(row, col + 1)) {
+                        ctx.fillRect(x + size - shore, y, shore, size);
+                    }
+
+                    // Quelques touches de végétation, espacées.
+                    if (motif === 0) {
+                        ctx.strokeStyle = colors.vegetation;
+                        ctx.lineWidth = Math.max(1, size * 0.045);
+                        ctx.lineCap = 'round';
+
+                        ctx.beginPath();
+                        ctx.moveTo(x + size * 0.42, y + size * 0.62);
+                        ctx.lineTo(x + size * 0.36, y + size * 0.48);
+                        ctx.moveTo(x + size * 0.53, y + size * 0.62);
+                        ctx.lineTo(x + size * 0.57, y + size * 0.46);
+                        ctx.stroke();
+                    }
+                } else if (motif === 1) {
+                    // Vaguelettes discrètes et peu nombreuses.
+                    ctx.strokeStyle = colors.wave;
+                    ctx.lineWidth = Math.max(1, size * 0.045);
+                    ctx.lineCap = 'round';
+
                     ctx.beginPath();
-                    ctx.moveTo(x + size * 0.35, y + size * 0.65);
-                    ctx.lineTo(x + size * 0.30, y + size * 0.48);
-                    ctx.moveTo(x + size * 0.35, y + size * 0.65);
-                    ctx.lineTo(x + size * 0.44, y + size * 0.52);
-                    ctx.stroke();
-                }
-
-                if (!isGrass && variant === 1) {
-                    // Petites vaguelettes
-                    ctx.strokeStyle = '#b1e3dc';
-                    ctx.lineWidth = Math.max(1, size * 0.04);
-                    ctx.beginPath();
-                    ctx.arc(
-                        x + size * 0.5,
-                        y + size * 0.35,
-                        size * 0.2,
-                        0.25,
-                        Math.PI - 0.25,
+                    ctx.moveTo(x + size * 0.30, y + size * 0.50);
+                    ctx.quadraticCurveTo(
+                        x + size * 0.50,
+                        y + size * 0.62,
+                        x + size * 0.70,
+                        y + size * 0.50,
                     );
                     ctx.stroke();
                 }
