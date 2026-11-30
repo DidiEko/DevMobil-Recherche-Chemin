@@ -1,73 +1,89 @@
 import Circle from './Circle.js';
 
 export default class IslandExplorer extends Circle {
-    draw(ctx) {
-        const { x, y } = this.position;
-        const r = this.radius;
+  draw(ctx) {
+    const { x, y } = this.position;
+    const r = this.radius;
 
-        // Disque clair pour détacher le personnage du terrain.
-        ctx.fillStyle = '#fff8e7';
-        ctx.strokeStyle = '#304a3b';
-        ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r, r);
 
-        ctx.beginPath();
-        ctx.arc(x, y, r * 1.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+    // Les coordonnées suivantes sont relatives au rayon.
+    const ellipse = (x, y, rx, ry, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
 
-        // Visage circulaire
-        ctx.fillStyle = '#f6c5a1';
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
+    // Ombre et pieds
+    ellipse(0, 1.08, 0.95, 0.2, '#203a3540');
+    ellipse(-0.38, 1.02, 0.28, 0.17, '#292b32');
+    ellipse(0.38, 1.02, 0.28, 0.17, '#292b32');
 
-        // Yeux
-        ctx.fillStyle = '#4d4738';
+    // Ailes bleues
+    ellipse(-0.85, 0.4, 0.25, 0.48, '#21a7be');
+    ellipse(0.85, 0.4, 0.25, 0.48, '#21a7be');
 
-        for (const side of [-1, 1]) {
-            ctx.beginPath();
-            ctx.arc(
-                x + side * r * 0.32,
-                y + r * 0.05,
-                r * 0.1,
-                0,
-                Math.PI * 2,
-            );
-            ctx.fill();
-        }
+    // Corps blanc avec contour pour rester visible
+    ctx.strokeStyle = '#30343c';
+    ctx.lineWidth = 0.08;
 
-        // Sourire
-        ctx.strokeStyle = '#9c6151';
-        ctx.lineWidth = Math.max(1, r * 0.09);
-        ctx.beginPath();
-        ctx.arc(x, y + r * 0.2, r * 0.23, 0.15, Math.PI - 0.15);
-        ctx.stroke();
+    ellipse(0, 0.38, 0.83, 0.67, '#fff8e8');
+    ctx.stroke();
 
-        // Chapeau de paille
-        ctx.fillStyle = '#eac978';
-        ctx.beginPath();
-        ctx.ellipse(
-            x, y - r * 0.62,
-            r * 0.78, r * 0.65,
-            0, Math.PI, Math.PI * 2,
-        );
-        ctx.fill();
+    // Pull jaune, découpé dans la silhouette du corps
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0.38, 0.83, 0.67, 0, 0, Math.PI * 2);
+    ctx.clip();
 
-        // Ruban vert
-        ctx.fillStyle = '#55826a';
-        ctx.fillRect(
-            x - r * 0.76, y - r * 0.78,
-            r * 1.52, r * 0.2,
-        );
+    ctx.fillStyle = '#f5c52b';
+    ctx.fillRect(-1, -0.18, 2, 0.95);
 
-        // Bord du chapeau
-        ctx.fillStyle = '#efd58a';
-        ctx.beginPath();
-        ctx.ellipse(
-            x, y - r * 0.57,
-            r * 1.22, r * 0.23,
-            0, 0, Math.PI * 2,
-        );
-        ctx.fill();
+    // Pois du pull
+    for (const [px, py] of [
+      [-0.55, 0.05],
+      [0.45, 0.03],
+      [-0.08, 0.3],
+      [-0.65, 0.52],
+      [0.55, 0.48],
+      [0.02, 0.72],
+    ]) {
+      ellipse(px, py, 0.2, 0.12, '#fff3b0');
     }
+
+    ctx.restore();
+
+    // Tête ronde
+    ellipse(0, -0.48, 0.94, 0.79, '#303139');
+
+    // Joues blanches
+    ellipse(0, -0.02, 0.65, 0.23, '#fff8e8');
+
+    // Yeux blancs et pupilles en croix
+    for (const side of [-1, 1]) {
+      const eyeX = side * 0.52;
+
+      ellipse(eyeX, -0.56, 0.26, 0.36, '#f5f6ef');
+
+      ctx.strokeStyle = '#303139';
+      ctx.lineWidth = 0.105;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(eyeX, -0.78);
+      ctx.lineTo(eyeX, -0.34);
+      ctx.moveTo(eyeX - 0.15, -0.56);
+      ctx.lineTo(eyeX + 0.15, -0.56);
+      ctx.stroke();
+    }
+
+    // Bec
+    ellipse(0, -0.17, 0.43, 0.16, '#e99b14');
+    ellipse(0, -0.22, 0.43, 0.12, '#ffd23f');
+
+    ctx.restore();
+  }
 }
