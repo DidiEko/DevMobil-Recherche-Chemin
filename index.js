@@ -82,7 +82,11 @@ function resizeCanvas() {
 }
 
 function draw() {
-    renderer.draw(destination, destinationReachable);
+    renderer.draw(
+        destination,
+        destinationReachable,
+        follower.cell,
+    );
 }
 
 function selectDestination(cell) {
