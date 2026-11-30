@@ -9,19 +9,33 @@ export default class SceneRenderer {
   drawDestination(destination, reachable) {
     if (destination === null) return;
 
-    const position = this.stage.cellToPosition(destination);
+    const ctx = this.ctx;
+    const { x, y } = this.stage.cellToPosition(destination);
+    const size = this.stage.cellSize;
 
-    this.ctx.beginPath();
-    this.ctx.arc(
-      position.x,
-      position.y,
-      this.stage.cellSize * 0.4,
-      0,
-      Math.PI * 2,
-    );
-    this.ctx.strokeStyle = reachable ? '#15803d' : '#dc2626';
-    this.ctx.lineWidth = 3;
-    this.ctx.stroke();
+    // Contour vert si accessible, rouge sinon
+    ctx.strokeStyle = reachable ? '#397352' : '#dc2626';
+    ctx.lineWidth = Math.max(2, size * 0.07);
+
+    ctx.beginPath();
+    ctx.arc(x, y, size * 0.42, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Mât du drapeau
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.12, y + size * 0.22);
+    ctx.lineTo(x - size * 0.12, y - size * 0.3);
+    ctx.stroke();
+
+    // Drapeau orange ou rouge
+    ctx.fillStyle = reachable ? '#d77a50' : '#dc2626';
+
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.1, y - size * 0.3);
+    ctx.lineTo(x + size * 0.26, y - size * 0.18);
+    ctx.lineTo(x - size * 0.1, y - size * 0.05);
+    ctx.closePath();
+    ctx.fill();
   }
 
   draw(destination, reachable) {
